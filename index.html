@@ -1,0 +1,131 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hydrogen Fuel Cell Cars — Home</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header style="background:linear-gradient(90deg,#0b57a4,#1b86ff);color:white;padding:24px 16px;">
+  <div style="max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div>
+      <h1 style="margin:0;font-size:22px;">Hydrogen Fuel Cell Cars</h1>
+      <div style="opacity:0.9;">Per Scientiam, Libertatem — Through knowledge, freedom</div>
+    </div>
+    <nav aria-label="Main nav" style="text-align:right;">
+      <a href="index.html" style="color:white;margin-right:12px;font-weight:700;text-decoration:none;">Home</a>
+      <a href="description.html" style="color:white;margin-right:12px;font-weight:700;text-decoration:none;">Description</a>
+      <a href="problem.html" style="color:white;margin-right:12px;font-weight:700;text-decoration:none;">Problem</a>
+      <a href="pollution.html" style="color:white;margin-right:12px;font-weight:700;text-decoration:none;">Pollution</a>
+      <a href="impacts.html" style="color:white;margin-right:12px;font-weight:700;text-decoration:none;">Impacts</a>
+      <a href="research.html" style="color:white;font-weight:700;text-decoration:none;">Research</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>Welcome</h2>
+    <p class="small">An educational project explaining hydrogen fuel cell vehicles: how they work, why they matter, and how they can reduce pollution.</p>
+    <img class="hero" src="https://afdc.energy.gov/files/vehicles/hydrogen-high-res.jpg" alt="Hydrogen car and fueling">
+    <p>The site is split into focused pages — pick a section from the menu. Below are two interactive charts to illustrate lifecycle emissions and how hydrogen pathway choice changes emissions.</p>
+  </section>
+
+  <section class="card">
+    <h2>Interactive: Lifecycle emissions comparison</h2>
+    <canvas id="lcaChart" height="120"></canvas>
+    <p class="small">Use the controls to toggle scenarios.</p>
+    <div style="margin-top:8px;">
+      <label class="small">Hydrogen pathway:
+        <select id="hPath">
+          <option value="grey">Grey (natural gas)</option>
+          <option value="blue">Blue (natural gas + CCS)</option>
+          <option value="green" selected>Green (electrolysis with renewables)</option>
+        </select>
+      </label>
+      <label style="margin-left:12px;" class="small">Battery EV electricity grid:
+        <select id="grid">
+          <option value="coal">Coal-heavy</option>
+          <option value="mix" selected>Mixed grid</option>
+          <option value="renew">Renewables-heavy</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Interactive: Energy efficiency chain</h2>
+    <canvas id="effChart" height="120"></canvas>
+    <p class="small">Shows relative % of original energy reaching wheels for different pathways.</p>
+  </section>
+
+</main>
+
+<footer style="padding:18px;text-align:center;color:#445;max-width:1000px;margin:18px auto;">
+  Created for a school project. Palette: yellow & blue (knowledge, hope, freedom).
+</footer>
+
+<script>
+// Sample numerical model (simplified for education). Numbers are illustrative — consult LCAs for exact values.
+const base = {
+  ICE: 250, // g CO2e/km (typical fossil car)
+  BEV: {coal:60, mix:40, renew:10}, // g CO2e/km depending on grid
+  H2: {grey:200, blue:120, green:20} // g CO2e/km depending on H2 pathway
+};
+
+function getValues(hPath, grid){
+  return [base.ICE, base.BEV[grid], base.H2[hPath]];
+}
+
+// LCA Chart
+const lcaCtx = document.getElementById('lcaChart').getContext('2d');
+let lcaChart = new Chart(lcaCtx, {
+  type:'bar',
+  data:{
+    labels:['ICE (gasoline)','Battery EV','H2 FCEV'],
+    datasets:[{label:'g CO2e per km',data:getValues('green','mix'),backgroundColor:['#c24d00','#0b57a4','#ffd24d']}]
+  },
+  options:{responsive:true,plugins:{legend:{display:false}}}
+});
+
+document.getElementById('hPath').addEventListener('change', updateCharts);
+document.getElementById('grid').addEventListener('change', updateCharts);
+function updateCharts(){
+  const h = document.getElementById('hPath').value;
+  const g = document.getElementById('grid').value;
+  lcaChart.data.datasets[0].data = getValues(h,g);
+  lcaChart.update();
+  // efficiency chart update
+  const eff = computeEff(h,g);
+  effChart.data.datasets[0].data = eff;
+  effChart.update();
+}
+
+// Efficiency chart (percent of original energy to wheels)
+function computeEff(hPath, grid){
+  // illustrative numbers: electricity->wheels high efficiency; hydrogen path has larger losses
+  const bev = 75; // BEV 75% of grid electricity effective
+  let h2;
+  if(hPath==='grey') h2=35;
+  else if(hPath==='blue') h2=38;
+  else h2=40;
+  return [bev, h2];
+}
+
+const effCtx = document.getElementById('effChart').getContext('2d');
+let effChart = new Chart(effCtx, {
+  type:'bar',
+  data:{
+    labels:['Battery EV','H2 FCEV'],
+    datasets:[
+      {label:'Energy to wheels (%)', data:[75,40], backgroundColor:['#0b57a4','#ffd24d']}
+    ]
+  },
+  options:{responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, max:100}}}
+});
+</script>
+</body>
+</html>

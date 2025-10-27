@@ -1,0 +1,10 @@
+
+body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; margin:0; background:#f6fbff; color:#123;}
+.container{max-width:1000px;margin:18px auto;padding:0 16px;}
+.card{background:white;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 6px 18px rgba(10,20,40,0.06);}
+h2{color:#0b57a4;}
+.small{color:#556677;}
+.pill{display:inline-block;background:#eef6ff;color:#0b57a4;padding:6px 10px;border-radius:999px;font-weight:600;}
+img.hero{width:100%;height:auto;border-radius:8px;display:block;margin:12px 0;}
+.grid2{display:grid;grid-template-columns:1fr 340px;gap:16px;}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
